@@ -1,0 +1,285 @@
+server {
+    server_name api.sipzy.co.in;
+
+    # ─────────────────────────────
+    # Express Service 1 (Auth)
+    # http://api.sipzy.co.in/auth
+    # ─────────────────────────────
+    location /auth/ {
+        proxy_pass http://127.0.0.1:5000/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    
+    # ———————————————————————
+# Expert Backend Service (port 4000)
+# https://api.sipzy.co.in/experts/
+# ———————————————————————
+
+location = /experts/health {
+    proxy_pass http://127.0.0.1:4000/health;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# Expert APIs
+location /experts/ {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# Restaurant APIs
+location /restaurants/ {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+
+
+    # ———————————————————————
+    # Express Service (Admin)
+    # http://api.sipzy.co.in/admin
+    # ———————————————————————
+    location /admin/ {
+    proxy_pass http://127.0.0.1:3004/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    
+    # ———————————————————————
+    # Restaurants Service (port 4001) 
+    # https://api.sipzy.co.in/restaurants/
+    # ———————————————————————
+    location = /users/restaurants/health {
+    proxy_pass http://127.0.0.1:4001/health;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    
+    location /users/restaurants/ {
+    proxy_pass http://127.0.0.1:4001/api/restaurants/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # ———————————————————————
+    # Beverages Service (port 4002) 
+    # https://api.sipzy.co.in/beverages/
+    # ———————————————————————
+    location = /users/beverages/health {
+    proxy_pass http://127.0.0.1:4002/health;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    } 
+
+    location /users/beverages/ {
+    proxy_pass http://127.0.0.1:4002/api/beverages/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Restaurant's beverages (port 4002)
+    location ~ ^/users/restaurants/([^/]+)/beverages(/.*)?$ {
+    proxy_pass http://127.0.0.1:4002/api/restaurants/$1/beverages$2;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # ———————————————————————
+    # Events Service (port 4003)
+    # https://api.sipzy.co.in/events/
+    # ———————————————————————
+    location = /users/events/health {
+    proxy_pass http://127.0.0.1:4003/health;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+   }
+
+   location /users/events/ {
+    proxy_pass http://127.0.0.1:4003/api/events/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+   }
+
+   # Restaurant's events (port 4003)
+    location ~ ^/users/restaurants/([^/]+)/events(/.*)?$ {
+    proxy_pass http://127.0.0.1:4003/api/restaurants/$1/events$2;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+	}
+   
+   # ———————————————————————
+   # Experts Service (port 4004)
+   # https://api.sipzy.co.in/experts/
+   # ———————————————————————
+   location =/users/experts/health {
+    proxy_pass http://127.0.0.1:4004/health;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+   }
+
+   location /users/experts/ {
+    proxy_pass http://127.0.0.1:4004/api/experts/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+   }
+
+    # ———————————————————————
+    # Users Service (port 4005)
+    # https://api.sipzy.co.in/users/
+    # ———————————————————————
+    location = /users/health {
+    proxy_pass http://127.0.0.1:4005/health;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /users/ {
+    proxy_pass http://127.0.0.1:4005/api/users/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+     # ———————————————————————
+     # Bookmarks (Users Service - port 4005)
+     # https://api.sipzy.co.in/bookmarks/
+     # ———————————————————————
+	location /users/bookmarks/ {
+    	proxy_pass http://127.0.0.1:4005/api/bookmarks/;
+    	proxy_http_version 1.1;
+    	proxy_set_header Host $host;
+    	proxy_set_header X-Real-IP $remote_addr;
+    	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    	proxy_set_header X-Forwarded-Proto $scheme;
+	}
+
+	# ———————————————————————
+	# Diary (Users Service - port 4005)
+	# https://api.sipzy.co.in/diary/
+	# ———————————————————————
+	location /users/diary/ {
+   	proxy_pass http://127.0.0.1:4005/api/diary/;
+    	proxy_http_version 1.1;
+    	proxy_set_header Host $host;
+    	proxy_set_header X-Real-IP $remote_addr;
+    	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    	proxy_set_header X-Forwarded-Proto $scheme;
+	}
+
+	# ———————————————————————
+	# Friends (Users Service - port 4005)
+	# https://api.sipzy.co.in/friends/
+	# ———————————————————————
+	location /users/friends/ {
+   	 proxy_pass http://127.0.0.1:4005/api/friends/;
+   	 proxy_http_version 1.1;
+    	proxy_set_header Host $host;
+    	proxy_set_header X-Real-IP $remote_addr;
+    	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    	proxy_set_header X-Forwarded-Proto $scheme;
+	}
+
+
+    # ─────────────────────────────
+    # Express Service 2 (Restaurants)
+    # http://api.sipzy.co.in/onboarding
+    # ─────────────────────────────
+    location /onboarding/ {
+       proxy_pass http://127.0.0.1:3001/;
+       proxy_http_version 1.1;
+       proxy_set_header Host $host;
+       proxy_set_header X-Real-IP $remote_addr;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+	location /beverages-onboarding/ {
+	proxy_pass http://127.0.0.1:3002/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+	location /events-onboarding/ {
+        proxy_pass http://127.0.0.1:3003/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/api.sipzy.co.in/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/api.sipzy.co.in/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    if ($host = api.sipzy.co.in) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    server_name api.sipzy.co.in;
+    return 404; # managed by Certbot
+
+
+}
